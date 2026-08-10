@@ -19,8 +19,9 @@ export default function Rutinas() {
   const [editingRutinaId, setEditingRutinaId] = useState(null);
   const [editingEjercicioId, setEditingEjercicioId] = useState(null);
 
-  const [rutinaForm, setRutinaForm] = useState({ idUsuario: '', nombreRutina: '' });
-  const [ejercicioForm, setEjercicioForm] = useState({ nombreEjercicio: '', series: '', repeticiones: '' });
+  // Estado inicial actualizado para soportar imágenes
+  const [rutinaForm, setRutinaForm] = useState({ idUsuario: '', nombreRutina: '', imagen: null });
+  const [ejercicioForm, setEjercicioForm] = useState({ nombreEjercicio: '', series: '', repeticiones: '', imagen: null });
 
   useEffect(() => {
     cargarIniciales();
@@ -54,31 +55,46 @@ export default function Rutinas() {
   // --- MÉTODOS PARA RUTINAS ---
   const abrirModalRutinaNuevo = () => {
     setEditingRutinaId(null);
-    setRutinaForm({ idUsuario: '', nombreRutina: '' });
+    setRutinaForm({ idUsuario: '', nombreRutina: '', imagen: null });
     setIsRutinaModalOpen(true);
   };
 
   const abrirModalRutinaEditar = (rut, e) => {
-    e.stopPropagation(); // Evita que se dispare el click de la fila
+    e.stopPropagation(); 
     setEditingRutinaId(rut.idRutina);
-    setRutinaForm({ idUsuario: rut.idUsuario, nombreRutina: rut.nombreRutina });
+    setRutinaForm({ idUsuario: rut.idUsuario, nombreRutina: rut.nombreRutina, imagen: null });
     setIsRutinaModalOpen(true);
   };
 
   const handleRutinaSubmit = async (e) => {
     e.preventDefault();
-    const payload = { idUsuario: parseInt(rutinaForm.idUsuario), nombreRutina: rutinaForm.nombreRutina };
+    
+    const formData = new FormData();
+    formData.append('idUsuario', parseInt(rutinaForm.idUsuario));
+    formData.append('nombreRutina', rutinaForm.nombreRutina);
+    
+    if (rutinaForm.imagen) {
+      formData.append('imagen', rutinaForm.imagen);
+    }
+
     try {
       if (editingRutinaId) {
-        await actualizarRutina(editingRutinaId, payload);
+        await actualizarRutina(editingRutinaId, formData);
         alert("Rutina actualizada con éxito");
       } else {
-        await crearRutina(payload);
+        await crearRutina(formData);
         alert("Rutina creada con éxito");
       }
       setIsRutinaModalOpen(false);
       cargarIniciales();
-    } catch (error) { alert("Error al guardar la rutina."); }
+      
+      if (editingRutinaId && rutinaSeleccionada?.idRutina === editingRutinaId) {
+         setRutinaSeleccionada(null); 
+      }
+    } catch (error) { 
+      alert("Error al guardar la rutina."); 
+      console.error(error);
+    }
   };
 
   const handleEliminarRutina = async (idRutina, e) => {
@@ -95,35 +111,44 @@ export default function Rutinas() {
   // --- MÉTODOS PARA EJERCICIOS ---
   const abrirModalEjercicioNuevo = () => {
     setEditingEjercicioId(null);
-    setEjercicioForm({ nombreEjercicio: '', series: '', repeticiones: '' });
+    setEjercicioForm({ nombreEjercicio: '', series: '', repeticiones: '', imagen: null });
     setIsEjercicioModalOpen(true);
   };
 
   const abrirModalEjercicioEditar = (ej) => {
     setEditingEjercicioId(ej.idEjercicio);
-    setEjercicioForm({ nombreEjercicio: ej.nombreEjercicio, series: ej.series, repeticiones: ej.repeticiones });
+    setEjercicioForm({ nombreEjercicio: ej.nombreEjercicio, series: ej.series, repeticiones: ej.repeticiones, imagen: null });
     setIsEjercicioModalOpen(true);
   };
 
   const handleEjercicioSubmit = async (e) => {
     e.preventDefault();
-    const payload = {
-      idRutina: rutinaSeleccionada.idRutina,
-      nombreEjercicio: ejercicioForm.nombreEjercicio,
-      series: parseInt(ejercicioForm.series),
-      repeticiones: parseInt(ejercicioForm.repeticiones)
-    };
+    
+    // NUEVO: Uso de FormData para los ejercicios
+    const formData = new FormData();
+    formData.append('idRutina', rutinaSeleccionada.idRutina);
+    formData.append('nombreEjercicio', ejercicioForm.nombreEjercicio);
+    formData.append('series', parseInt(ejercicioForm.series));
+    formData.append('repeticiones', parseInt(ejercicioForm.repeticiones));
+    
+    if (ejercicioForm.imagen) {
+      formData.append('imagen', ejercicioForm.imagen);
+    }
+
     try {
       if (editingEjercicioId) {
-        await actualizarEjercicio(editingEjercicioId, payload);
+        await actualizarEjercicio(editingEjercicioId, formData);
         alert("Ejercicio actualizado");
       } else {
-        await agregarEjercicio(payload);
+        await agregarEjercicio(formData);
         alert("Ejercicio añadido");
       }
       setIsEjercicioModalOpen(false);
       cargarEjercicios(rutinaSeleccionada.idRutina);
-    } catch (error) { alert("Error al guardar el ejercicio."); }
+    } catch (error) { 
+      alert("Error al guardar el ejercicio.");
+      console.error(error);
+    }
   };
 
   const handleEliminarEjercicio = async (idEjercicio) => {
@@ -166,7 +191,12 @@ export default function Rutinas() {
                     onClick={() => handleSelectRutina(rut)}
                     className={`cursor-pointer transition-colors ${rutinaSeleccionada?.idRutina === rut.idRutina ? 'bg-yellow-500/10 border-l-4 border-l-yellow-500' : 'hover:bg-neutral-700/40'}`}
                   >
-                    <td className="px-6 py-4 font-bold text-white">{rut.nombreCliente}</td>
+                    <td className="px-6 py-4 font-bold text-white flex items-center gap-3">
+                      {rut.imagenUrl && (
+                         <svg className="w-4 h-4 text-yellow-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"></path></svg>
+                      )}
+                      {rut.nombreCliente}
+                    </td>
                     <td className="px-6 py-4 text-yellow-500 font-medium">{rut.nombreRutina}</td>
                     <td className="px-6 py-4 text-right">
                       <button onClick={(e) => abrirModalRutinaEditar(rut, e)} className="text-yellow-500 hover:text-yellow-400 font-medium mr-3 transition-colors">Editar</button>
@@ -184,6 +214,16 @@ export default function Rutinas() {
       <div className="w-full lg:w-96 bg-neutral-900 border border-neutral-800 rounded-xl p-6 flex flex-col min-h-[400px]">
         {rutinaSeleccionada ? (
           <>
+            {rutinaSeleccionada.imagenUrl && (
+              <div className="mb-4 rounded-xl overflow-hidden border border-neutral-700 bg-black">
+                <img 
+                  src={`http://localhost:8080/rutinas/${rutinaSeleccionada.imagenUrl}`} 
+                  alt={rutinaSeleccionada.nombreRutina}
+                  className="w-full h-40 object-cover opacity-80 hover:opacity-100 transition-opacity"
+                />
+              </div>
+            )}
+
             <div className="flex justify-between items-start mb-4 border-b border-neutral-800 pb-4">
               <div>
                 <h3 className="text-xl font-bold text-white">{rutinaSeleccionada.nombreRutina}</h3>
@@ -199,19 +239,30 @@ export default function Rutinas() {
                 <div className="text-center text-neutral-500 py-12 text-sm">Esta rutina no tiene ejercicios.</div>
               ) : (
                 ejercicios.map((ej) => (
-                  <div key={ej.idEjercicio} className="bg-neutral-800 border border-neutral-700 rounded-lg p-4 shadow-sm group">
-                    <div className="flex justify-between items-center mb-2">
-                      <h4 className="font-bold text-white text-sm uppercase tracking-wide">{ej.nombreEjercicio}</h4>
-                      <div className="text-right">
-                        <span className="text-yellow-500 font-mono font-bold text-base">{ej.series}</span>
-                        <span className="text-neutral-500 text-xs mx-1">x</span>
-                        <span className="text-white font-mono font-bold text-base">{ej.repeticiones}</span>
-                      </div>
+                  <div key={ej.idEjercicio} className="bg-neutral-800 border border-neutral-700 rounded-lg p-3 shadow-sm group flex items-center gap-4">
+                    
+                    {/* NUEVO: Miniatura del ejercicio */}
+                    <div className="w-16 h-16 rounded-md bg-neutral-900 border border-neutral-700 overflow-hidden shrink-0 flex items-center justify-center">
+                      {ej.imagenUrl ? (
+                        <img src={`http://localhost:8080/ejercicios/${ej.imagenUrl}`} alt={ej.nombreEjercicio} className="w-full h-full object-cover" />
+                      ) : (
+                        <svg className="w-6 h-6 text-neutral-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"></path></svg>
+                      )}
                     </div>
-                    {/* Botones de acción del ejercicio (aparecen al pasar el mouse) */}
-                    <div className="flex justify-end gap-3 mt-2 border-t border-neutral-700/50 pt-2 opacity-0 group-hover:opacity-100 transition-opacity">
-                      <button onClick={() => abrirModalEjercicioEditar(ej)} className="text-xs font-bold text-yellow-500 hover:text-yellow-400">Editar</button>
-                      <button onClick={() => handleEliminarEjercicio(ej.idEjercicio)} className="text-xs font-bold text-red-500 hover:text-red-400">Eliminar</button>
+
+                    <div className="flex-1">
+                      <div className="flex justify-between items-center mb-1">
+                        <h4 className="font-bold text-white text-sm uppercase tracking-wide">{ej.nombreEjercicio}</h4>
+                        <div className="text-right">
+                          <span className="text-yellow-500 font-mono font-bold text-base">{ej.series}</span>
+                          <span className="text-neutral-500 text-xs mx-1">x</span>
+                          <span className="text-white font-mono font-bold text-base">{ej.repeticiones}</span>
+                        </div>
+                      </div>
+                      <div className="flex justify-end gap-3 border-t border-neutral-700/50 pt-2 opacity-0 group-hover:opacity-100 transition-opacity">
+                        <button onClick={() => abrirModalEjercicioEditar(ej)} className="text-xs font-bold text-yellow-500 hover:text-yellow-400">Editar</button>
+                        <button onClick={() => handleEliminarEjercicio(ej.idEjercicio)} className="text-xs font-bold text-red-500 hover:text-red-400">Eliminar</button>
+                      </div>
                     </div>
                   </div>
                 ))
@@ -243,9 +294,20 @@ export default function Rutinas() {
                 <label className="block text-sm font-medium text-neutral-400 mb-1">Nombre del Plan</label>
                 <input required type="text" value={rutinaForm.nombreRutina} onChange={(e) => setRutinaForm({ ...rutinaForm, nombreRutina: e.target.value })} className="w-full bg-neutral-800 border border-neutral-700 text-white rounded-lg px-4 py-2 focus:outline-none focus:border-yellow-500" />
               </div>
-              <div className="flex gap-3 mt-2">
-                <button type="button" onClick={() => setIsRutinaModalOpen(false)} className="flex-1 bg-neutral-800 text-white border border-neutral-600 rounded-lg py-2">Cancelar</button>
-                <button type="submit" className="flex-1 bg-yellow-500 text-black font-bold rounded-lg py-2">Guardar</button>
+              
+              <div>
+                <label className="block text-sm font-medium text-neutral-400 mb-1">Imagen de Apoyo (Opcional)</label>
+                <input 
+                  type="file" 
+                  accept="image/*"
+                  onChange={(e) => setRutinaForm({ ...rutinaForm, imagen: e.target.files[0] })} 
+                  className="w-full bg-neutral-800 border border-neutral-700 text-neutral-400 file:mr-4 file:py-2 file:px-4 file:rounded-lg file:border-0 file:text-sm file:font-semibold file:bg-yellow-500 file:text-black hover:file:bg-yellow-400 rounded-lg focus:outline-none" 
+                />
+              </div>
+
+              <div className="flex gap-3 mt-4">
+                <button type="button" onClick={() => setIsRutinaModalOpen(false)} className="flex-1 bg-neutral-800 text-white border border-neutral-600 rounded-lg py-2 hover:bg-neutral-700 transition-colors">Cancelar</button>
+                <button type="submit" className="flex-1 bg-yellow-500 text-black font-bold rounded-lg py-2 hover:bg-yellow-400 transition-colors">Guardar</button>
               </div>
             </form>
           </div>
@@ -272,9 +334,21 @@ export default function Rutinas() {
                   <input required type="number" min="1" value={ejercicioForm.repeticiones} onChange={(e) => setEjercicioForm({ ...ejercicioForm, repeticiones: e.target.value })} className="w-full bg-neutral-800 border border-neutral-700 text-white rounded-lg px-4 py-2 focus:outline-none focus:border-yellow-500" />
                 </div>
               </div>
-              <div className="flex gap-3 mt-2">
-                <button type="button" onClick={() => setIsEjercicioModalOpen(false)} className="flex-1 bg-neutral-800 text-white border border-neutral-600 rounded-lg py-2">Cancelar</button>
-                <button type="submit" className="flex-1 bg-yellow-500 text-black font-bold rounded-lg py-2">Guardar</button>
+              
+              {/* NUEVO: Selector de imagen para el ejercicio */}
+              <div>
+                <label className="block text-sm font-medium text-neutral-400 mb-1">Imagen del Ejercicio (Opcional)</label>
+                <input 
+                  type="file" 
+                  accept="image/*"
+                  onChange={(e) => setEjercicioForm({ ...ejercicioForm, imagen: e.target.files[0] })} 
+                  className="w-full bg-neutral-800 border border-neutral-700 text-neutral-400 file:mr-4 file:py-2 file:px-4 file:rounded-lg file:border-0 file:text-sm file:font-semibold file:bg-yellow-500 file:text-black hover:file:bg-yellow-400 rounded-lg focus:outline-none" 
+                />
+              </div>
+
+              <div className="flex gap-3 mt-4">
+                <button type="button" onClick={() => setIsEjercicioModalOpen(false)} className="flex-1 bg-neutral-800 text-white border border-neutral-600 rounded-lg py-2 hover:bg-neutral-700 transition-colors">Cancelar</button>
+                <button type="submit" className="flex-1 bg-yellow-500 text-black font-bold rounded-lg py-2 hover:bg-yellow-400 transition-colors">Guardar</button>
               </div>
             </form>
           </div>
