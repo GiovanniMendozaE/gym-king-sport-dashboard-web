@@ -63,22 +63,6 @@ Para generar una versión de producción:
 
 npm run build
 
-Para visualizar la compilación:
-
-npm run preview
-Estructura general
-src/
-├── components/
-├── pages/
-├── services/
-├── hooks/
-├── assets/
-├── App.jsx
-├── main.jsx
-└── index.css
-
-La estructura puede variar según la organización actual del proyecto.
-
 Proyecto relacionado
 
 Este dashboard utiliza el backend desarrollado para el sistema King Sport:
