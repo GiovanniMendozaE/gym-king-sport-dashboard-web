@@ -1,16 +1,86 @@
-# React + Vite
+King Sport Dashboard
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+Panel administrativo web desarrollado para la gestión de un gimnasio. El sistema permite administrar la información de usuarios, membresías y rutinas desde una interfaz web.
 
-Currently, two official plugins are available:
+Descripción
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+King Sport Dashboard forma parte de un sistema de gestión para gimnasios. El panel está desarrollado con React y permite centralizar diferentes procesos administrativos mediante una interfaz sencilla y organizada.
 
-## React Compiler
+El proyecto se comunica con un backend mediante una API REST para consultar y gestionar la información del sistema.
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+Funcionalidades
+Inicio de sesión y control de acceso.
+Gestión de usuarios.
+Gestión de membresías.
+Gestión de rutinas de entrenamiento.
+Consulta y administración de información mediante el panel web.
+Navegación entre las diferentes secciones del sistema.
+Comunicación con el backend mediante API REST.
+Tecnologías utilizadas
+React
+Vite
+JavaScript
+React Router
+Axios
+Tailwind CSS
+Lucide React
+Recharts
+ESLint
+Requisitos
 
-## Expanding the ESLint configuration
+Para ejecutar el proyecto se necesita tener instalado:
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+Node.js
+npm
+
+También es necesario contar con el backend del sistema configurado y ejecutándose para utilizar las funcionalidades que dependen de la API.
+
+Instalación
+
+Clonar el repositorio:
+
+git clone https://github.com/GiovanniMendozaE/gym-king-sport-dashboard-web.git
+
+Ingresar a la carpeta del proyecto:
+
+cd gym-king-sport-dashboard-web
+
+Instalar las dependencias:
+
+npm install
+Ejecución
+
+Para iniciar el proyecto en modo desarrollo:
+
+npm run dev
+
+Luego abrir en el navegador la dirección indicada por Vite, normalmente:
+
+http://localhost:5173
+Compilación
+
+Para generar una versión de producción:
+
+npm run build
+
+Para visualizar la compilación:
+
+npm run preview
+Estructura general
+src/
+├── components/
+├── pages/
+├── services/
+├── hooks/
+├── assets/
+├── App.jsx
+├── main.jsx
+└── index.css
+
+La estructura puede variar según la organización actual del proyecto.
+
+Proyecto relacionado
+
+Este dashboard utiliza el backend desarrollado para el sistema King Sport:
+
+https://github.com/GiovanniMendozaE/backend-kingsport-mobile-web
